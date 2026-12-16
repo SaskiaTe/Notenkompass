@@ -55,3 +55,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: make push
         if: github.ref == 'refs/heads/main'
+
+  deploy-backend:
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+      - run: make deploy-backend
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}

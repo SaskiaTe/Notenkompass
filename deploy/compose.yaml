@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: gcdb
+      POSTGRES_USER: gcdbUser
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/saskiate/notenkompass-backend:${TAG}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/gcdb
+      DB_USER: gcdbUser
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_CORS_ALLOWEDORIGINS: https://saskiate.github.io
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  pgdata:
