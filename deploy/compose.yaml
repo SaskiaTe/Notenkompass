@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:18
+    command: postgres -c shared_buffers=32MB -c max_connections=20
     environment:
       POSTGRES_DB: gcdb
       POSTGRES_USER: gcdbUser
@@ -16,6 +17,8 @@ services:
       DB_USER: gcdbUser
       DB_PASSWORD: ${DB_PASSWORD}
       APP_CORS_ALLOWEDORIGINS: https://saskiate.github.io
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "3"
+      JAVA_TOOL_OPTIONS: "-Xmx160m -Xss512k -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=32m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
